@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+# Manager uses this method name to remove an unavailable host from each capability pool.
+-keepclassmembers class sis.kousaka.kiritube.api.** {
+    public java.lang.String getHost();
+}
