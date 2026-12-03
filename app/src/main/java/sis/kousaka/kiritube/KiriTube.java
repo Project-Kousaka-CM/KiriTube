@@ -27,7 +27,6 @@ public class KiriTube extends Application {
         ConfigManager.getInstance().ensureInstancesConfigured();
         AuthManager.init(this);
         Manager.init();
-        SSLDisabler.disableSSLCertificateChecking();
         if (KiriTube.SDK < 9) {
             System.setProperty("http.keepAlive", "false");
         }
