@@ -1,26 +1,22 @@
-Coding agent instructions for the notPipe project—a YouTube client for legacy Android (1.5+).
+Coding agent instructions for KiriTube, Project Kousaka’s Android 4.0+ fork of notPipe.
 
 ## Project Overview
 
-notPipe is a YouTube client targeting Android 1.5 (API 3) and above. It uses multiple APIs (Invidious, yt2009, Piped, YtAPILegacy) with random instance selection to combat YouTube blocks. The app uses Java 1.5 for compatibility with Android <=2.2.
+KiriTube selects among configurable backend instances for YouTube metadata and playback. Preserve the registry, fallback behavior, account support and HTTP endpoints including IP addresses with nonstandard ports.
 
 ## Build & Test Commands
-Please **do not try to use build commands** as they will not work correctly. The user will build the project by themselves.
 
-### Build Environment
-- Android Studio 2.3.2 (recommended for Android <2.2 development)
-- Gradle 2.3.2, compileSdkVersion 25, targetSdkVersion 25, minSdkVersion 3 (Android 1.5)
-- Build Tools 25.0.0
+Use JDK 8, Gradle wrapper 3.3, Android Gradle plugin 2.3.2, compile and target SDK 25, Build Tools 25.0.0 and minimum SDK 14. Run `bash gradlew assembleDebug`. See TESTING.md for emulator verification.
 
 ## Code Style Guidelines
 
 ### Java Version
-- **Use Java 1.5 only** - no diamond operators, try-with-resources, or other Java 6+ features
+- Keep source compatible with the project’s Android Gradle plugin and the API 14 runtime.
 - Use `ArrayList<Type>()` not `ArrayList<>()`
 - Use `String.format()` for string formatting
 
 ### Naming Conventions
-- **Packages**: `io.github.gohoski.notpipe.*` (lowercase)
+- **Packages**: `sis.kousaka.kiritube.*` (lowercase)
 - **Classes**: PascalCase (e.g., `VideoAdapter`, `HttpClient`)
 - **Methods/Variables**: camelCase (e.g., `getVideoUrl`, `videoInstances`)
 - **Constants**: UPPER_SNAKE_CASE (e.g., `USER_AGENT`, `TIMEOUT`)
@@ -30,7 +26,7 @@ Please **do not try to use build commands** as they will not work correctly. The
 - Android imports first (sorted alphabetically)
 - Followed by `java.*` imports
 - Followed by third-party imports (e.g., `cc.nnproject.json.*`)
-- Followed by project imports (`io.github.gohoski.notpipe.*`)
+- Followed by project imports (`sis.kousaka.kiritube.*`)
 - No wildcard imports
 
 ### Formatting
@@ -89,7 +85,7 @@ Please **do not try to use build commands** as they will not work correctly. The
 ## Project Structure
 
 ```
-app/src/main/java/io/github/gohoski/notpipe/
+app/src/main/java/sis/kousaka/kiritube/
 ├── api/           # API implementations (Invidious, Yt2009, YtApiLegacy)
 │   ├── Manager.java    # Singleton managing API instances
 │   ├── Metadata.java   # Interface for search/video/comments/popular videos
@@ -103,6 +99,6 @@ app/src/main/java/io/github/gohoski/notpipe/
 ## Important Notes
 
 - Never modify the `cc.nnproject.json` package - it's a bundled library
-- SSL certificate verification is disabled for compatibility (`SSLDisabler`)
-- The app uses HTTP for most requests to support older Android versions
-- Use `NotPipe.SDK` for getting the SDK version of the device (since SDK_INT doesn't exist on 1.5)
+- Leave platform HTTPS certificate and hostname validation enabled.
+- Preserve both HTTP and HTTPS URLs as configured, including registry URLs.
+- Use native DeviceDefault styling and `Build.VERSION.SDK_INT` for post-ICS API checks.

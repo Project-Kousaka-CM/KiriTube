@@ -1,14 +1,8 @@
-# notPipe
+# KiriTube
+
 **English** / [русский](README.ru.md)
 
-A working YouTube client for **Android 1.5+** utilizing multiple backend APIs. Made with ❤ and longevity in mind. Instead of depending on a single instance that might suddenly fail, the app leverages multiple instances concurrently for maximum reliability.
-* **Telegram channel for updates**: [@AppDataApps](https://t.me/AppDataApps)
-* Join our **[Retro Android Group](https://t.me/retroandroidgroup)** on Telegram!
-* Discord server: [Android Afterlife](https://discord.gg/2JqfEkQyck)
-
-![notPipe](img/logo.png "Working YouTube for legacy Android devices")
-
-<img src="img/scr1.png" alt="Screenshot" width="200"/> <img src="img/scr2.png" alt="Screenshot" width="200"/> <img src="img/scr3.png" alt="Screenshot" width="200"/> <img src="img/scr4.png" alt="Screenshot" width="200"/> <img src="img/scr5.png" alt="Screenshot" width="200"/> <img src="img/scr6.png" alt="Screenshot" width="200"/>
+KiriTube is Project Kousaka’s fork of [notPipe by gohoski and contributors](https://github.com/gohoski/notPipe) for Android 4.0 (API 14) and later. The app uses the device’s native theme. You can use the public instance registry or configure your own HTTP or HTTPS servers, including IP addresses and custom ports.
 
 List of supported APIs:
 * [Invidious](https://docs.invidious.io/api/) (metadata, 360p)
@@ -17,12 +11,9 @@ List of supported APIs:
 * [TypeType](https://typetype.video) (metadata, all qualities, channels)
 * YtAPILegacy (metadata, all qualities, conversion)
 
-## 📥 Download
-* [GitHub Releases](https://github.com/gohoski/notPipe/releases)
-* [OldMarket](http://oldmarket.xyz/app.php?p=io.github.gohoski.notpipe)
-* [MyIntCountry](http://myintcountry.ru/index.php?board=android&action=display&num=1)
-* Telegram (link at the top of the README)
-* [4PDA](https://4pda.to/forum/index.php?showtopic=1119054)
+## Install
+
+Install the [handset test APK](artifacts/KiriTube-0.4.0dev.apk) with `adb install -r artifacts/KiriTube-0.4.0dev.apk`. The package is `sis.kousaka.kiritube`. It can coexist with upstream notPipe and has its own settings and account data.
 
 ## Features
 > [!NOTE]  
@@ -44,16 +35,9 @@ List of supported APIs:
 * Return YouTube Dislike
 * Audio background playback
 
-## Solving issues on Android ≤2.3
-*(videos lag or do not play at all)*
+## Playback on handsets
 
-If videos do not play, first try typical diagnostics:
-1. **Switch an instance.** Click the "Playback via … >" button. Some instances might be temporarily unavailable.
-2. Make sure your **network is stable.** notPipe may not work properly on an unreliable Internet connection.
-
-If this does not help, then your device does not support the H.264 codec (typically non-ARMv7). Its support depends heavily on the device. There are two ways to solve this problem in notPipe:
-1. **Use [MX Player](https://files.catbox.moe/mhq8qr.7z)** (Android 2.1+) and switch to the **external player** in settings. However, on unpowerful devices, it's likely that the player will lag on most videos. You can only try.
-2. **Enable conversion** in settings. This converts the video to the MPEG-4 Visual codec server-side while using the system player. Requires an SD card. This will unfortunately make a delay when playing a video, but it should last no more than 3–5 minutes.
+Use the playback instance selector to retry through another server. Settings also offers streaming, download-before-playback, an external player, and server-side conversion for devices with limited codec support.
 
 ## Why and how
 Existing methods for watching YouTube on legacy Android suffer from two fatal flaws—poor usability and an inability to survive YouTube’s current anti-bot measures. Current workarounds generally have the following issues:
@@ -68,20 +52,20 @@ This project was built from the ground up to solve these exact issues. Instead o
 5. **Automatic updates of the instances.** The list of the instances is automatically updated and by default loads from http://144.31.189.129/notPipe.json, requiring as less actions from the user as possible.
 
 ## Reporting bugs
-**Report bugs in the [Issues](https://github.com/gohoski/notPipe/issues) tab!** Don't forget to specify which version of Android you encountered the bug on.
+**Report bugs in the [Issues](https://github.com/Project-Kousaka-CM/KiriTube/issues) tab!** Don't forget to specify which version of Android you encountered the bug on.
 
 ## Build
-The project is developed under the following build environment.
-* Android Studio 2.3.2 [`Download`](https://developer.android.com/studio/archive)
-  * Android Studio 1.0–3.1.2 may support Android <2.2, but 2.3.2 is recommended for development as it's simultaneously old and supported.
-  * Latest AS versions still support Android 2.2 and later (though they are made with 4.1+ in mind)—you can use them if you don't prioritize old Android versions.
-* Android SDK of any version *(25 recommended)*
-  * It is not required to use an old SDK for developing legacy apps.
-* Android 1.5/1.6 emulator from the SDK [`Download`](https://developer.android.com/sdk/older_releases#release-1.6-r1)
 
-It is recommended to use AS while contributing; however, you may use another IDE as long as you make the project still usable in AS.
+Use JDK 8, Android SDK Platform 25 and Build Tools 25.0.0 with the included Gradle 3.3 wrapper and Android Gradle plugin 2.3.2.
+
+```sh
+bash gradlew assembleDebug
+```
+
+[Compatibility changes and emulator tests](TESTING.md)
 
 ## Acknowledgments
+* The launcher uses the Android Open Source Project’s stock play icon. [Artwork notice](app/src/main/assets/licenses/NOTICE.txt) · [Apache 2.0 license](app/src/main/assets/licenses/Apache-2.0.txt)
 * [How-to-develop-and-backport-for-Android-2.1-in-2020](https://github.com/Mik-el/How-to-develop-and-backport-for-Android-2.1-in-2020) project template by Michele
 * [NNJSON](https://github.com/shinovon/NNJSON) library by nnproject
 * **Special thanks to all [Invidious](https://github.com/iv-org/invidious/graphs/contributors?all=1), [yt2009](https://github.com/ftde0/yt2009/graphs/contributors?all=1), [TypeType](https://github.com/TypeType-Video/TypeType-Server/graphs/contributors?all=1) and [Piped](https://github.com/TeamPiped/Piped-Backend/graphs/contributors?all=1) contributors for making these awesome APIs possible**
@@ -91,6 +75,6 @@ Although not used as inspiration or a codebase, these other attempts of implemen
 * [ReOldTube by YMP Yuri](https://github.com/YMP-CO/ReOld-Tube) — client for Android 3.0+ utilizing Invidious. While it can be configured in settings to be used today, it has numerous bugs *(and is vibecoded)*.
 * [YT-Legacy-Eclair by MoreVista](https://github.com/MoreVista/YT-Legacy-Eclair) — simple client for Android 2.1+ utilizing Invidious. The single instance can be changed in settings.
 ## License
-The **notPipe** project is licensed under the Do What The Fuck You Want To Public License, Version 2. See [LICENSE](LICENSE) for details. *If you want, you may credit me in the README of your project.*  
+KiriTube and upstream **notPipe** are licensed under the Do What The Fuck You Want To Public License, Version 2. See [LICENSE](LICENSE) for details.
 
 HOWEVER, the NNJSON library is licensed under the MIT license. See [LICENSE-NNJSON](LICENSE-NNJSON) for details.

@@ -1,14 +1,8 @@
-# notPipe
+# KiriTube
+
 [English](README.md) / **русский**
 
-Рабочий клиент YouTube для **Android 1.5+**, использующий несколько серверных API. Создан с ❤ и расчётом на долговечность. Вместо того чтобы зависеть от одного инстанса, который может внезапно перестать работать, приложение параллельно использует сразу несколько для максимальной надежности.
-* **Telegram-канал по проекту:** [@AppDataApps](https://t.me/AppDataApps)
-* Заходите в наш Telegram-чат **[Retro Android](https://t.me/retroandroidgroup)**!
-* Discord-сервер: [Android Afterlife](https://discord.gg/2JqfEkQyck)
-
-![notPipe](img/logo.png "Рабочий Ютуб для старых андроидов")
-
-<img src="img/scr1.png" alt="Screenshot" width="200"/> <img src="img/scr2.png" alt="Screenshot" width="200"/> <img src="img/scr3.png" alt="Screenshot" width="200"/> <img src="img/scr4.png" alt="Screenshot" width="200"/> <img src="img/scr5.png" alt="Screenshot" width="200"/> <img src="img/scr6.png" alt="Screenshot" width="200"/>
+KiriTube — клиент YouTube для **Android 4.0 (API 14) и новее**, основанный на [notPipe от gohoski и других участников](https://github.com/gohoski/notPipe). Приложение использует системную тему оформления. Можно использовать публичный реестр или указать собственные серверы HTTP и HTTPS с IP-адресами и нестандартными портами.
 
 Список поддерживаемых API:
 * [Invidious](https://docs.invidious.io/api/) (метаданные, 360p)
@@ -17,12 +11,9 @@
 * [TypeType](https://typetype.video) (метаданные, все качества, каналы)
 * YtAPILegacy (метаданные, все качества, конвертация)
 
-## 📥 Скачать
-* [GitHub Releases](https://github.com/gohoski/notPipe/releases)
-* [OldMarket](http://oldmarket.xyz/app.php?p=io.github.gohoski.notpipe)
-* [Моя Интернет Страна](http://myintcountry.ru/index.php?board=android&action=display&num=1)
-* Telegram (ссылка в начале README)
-* [4PDA](https://4pda.to/forum/index.php?showtopic=1119054)
+## Установка
+
+Установите [тестовый APK](artifacts/KiriTube-0.4.0dev.apk) командой `adb install -r artifacts/KiriTube-0.4.0dev.apk`. Идентификатор пакета — `sis.kousaka.kiritube`. KiriTube можно установить рядом с notPipe. Настройки и данные аккаунта хранятся отдельно.
 
 ## Возможности
 > [!NOTE]  
@@ -41,16 +32,9 @@
 * Плейлисты
 * Локальный аккаунт для подписок (как в NewPipe)
 
-## Исправляем проблемы на Android ≤2.3
-*(видео лагают или вообще не воспроизводятся)*
+## Воспроизведение
 
-Если видео не воспроизводятся, сначала попробуйте типичную диагностику:
-1. **Смените инстанс.** Нажмите кнопку «Воспроизведение через … >». Некоторые инстансы могут быть временно недоступны.
-2. Убедитесь, что у вас **стабильное подключение к сети.** notPipe может работать некорректно при медленном интернете.
-
-Если это не помогло, то ваше устройство не поддерживает кодек H.264. Его поддержка сильно зависит от устройства. В notPipe есть два способа решить эту проблему:
-1. **Использовать [MX Player](https://4pda.to/forum/index.php?showtopic=253883&st=10620#entry40661497)** (Android 2.1+) и переключиться на **внешний плеер** в настройках. Правда, на слабых устройствах плеер может лагать на большинстве YouTube-видео. Остаётся только пробовать.
-2. **Включить конвертацию** в настройках. В этом случае видео конвертируется в кодек MPEG-4 Visual на стороне сервера, а воспроизводится через системный плеер. Требуется SD-карта. К сожалению, из-за этого перед началом воспроизведения будет задержка, но она не должна превышать 3–5 минут.
+При сбое выберите другой сервер воспроизведения. В настройках доступны потоковое воспроизведение, предварительная загрузка видео, внешний проигрыватель и конвертация на сервере.
 
 ## Зачем и как это работает
 Существующие способы смотреть YouTube на старых Android-устройствах страдают от двух фатальных недостатков — неудобства использования и неспособности обходить текущие защиты YT против ботов. Актуальные на сегодня способы имеют следующие проблемы:
@@ -65,20 +49,20 @@
 5. **Автоматическое обновление инстансов.** Список инстансов обновляется автоматически и по умолчанию загружается с http://144.31.189.129/notPipe.json, что требует от пользователя минимум действий.
 
 ## Сообщить о баге
-**Вам во вкладку «[Issues](https://github.com/gohoski/notPipe/issues)» на GitHub!** Не забудьте указать, на какой версии Android и архитектуре (ARMv5/v6/v7/др.) вы столкнулись с проблемой.
+**Вам во вкладку «[Issues](https://github.com/Project-Kousaka-CM/KiriTube/issues)» на GitHub!** Не забудьте указать, на какой версии Android и архитектуре (ARMv5/v6/v7/др.) вы столкнулись с проблемой.
 
 ## Сборка
-Проект разрабатывается в следующей среде:
-* Android Studio 2.3.2 [`Скачать`](https://developer.android.com/studio/archive)
-  * Android Studio 1.0–3.1.2 могут поддерживать Android <2.2, но для разработки рекомендуется именно 2.3.2, так как она достаточно старая, но при этом всё ещё поддерживается.
-  * Последние версии AS по-прежнему поддерживают Android 2.2 и выше (хотя и заточены под 4.1+). Вы можете использовать их, если поддержка совсем старых версий Android для вас не в приоритете.
-* Android SDK любой версии *(рекомендуется 25)*
-  * Использовать старый SDK для разработки ретро-приложений не обязательно.
-* Эмулятор Android 1.5/1.6 из SDK [`Скачать`](https://developer.android.com/sdk/older_releases#release-1.6-r1)
 
-При внесении вклада в проект рекомендуется использовать AS, однако вы можете использовать любую другую IDE, при условии, что проект останется работоспособным и в AS.
+Используйте JDK 8, Android SDK Platform 25 и Build Tools 25.0.0. В проекте используются Gradle 3.3 и Android Gradle plugin 2.3.2.
+
+```sh
+bash gradlew assembleDebug
+```
+
+[Изменения и результаты тестов](TESTING.md)
 
 ## Благодарности
+* Для значка приложения используется стандартная кнопка воспроизведения из Android Open Source Project. [Авторы](app/src/main/assets/licenses/NOTICE.txt) · [Лицензия Apache 2.0](app/src/main/assets/licenses/Apache-2.0.txt)
 * [How-to-develop-and-backport-for-Android-2.1-in-2020](https://github.com/Mik-el/How-to-develop-and-backport-for-Android-2.1-in-2020) — шаблон проекта от Микеле
 * [NNJSON](https://github.com/shinovon/NNJSON) — библиотека от nnproject
 * **Отдельное спасибо всем контрибьюторам [Invidious](https://github.com/iv-org/invidious/graphs/contributors?all=1), [yt2009](https://github.com/ftde0/yt2009/graphs/contributors?all=1), [Piped](https://github.com/TeamPiped/Piped-Backend/graphs/contributors?all=1) и [YtAPILegacy](https://github.com/ZendoMusic/yt-api-legacy/graphs/contributors?all=1) за создание этих потрясающих API**
@@ -88,6 +72,6 @@
 * [ReOldTube от YMP Yuri](https://github.com/YMP-CO/ReOld-Tube) — клиент для Android 3.0+, использующий Invidious. Хоть и в настройках его можно сконфигурировать для работы и сегодня, в нём полно багов *(да и написан он «на вайбах» / vibecoded)*.
 * [YT-Legacy-Eclair от MoreVista](https://github.com/MoreVista/YT-Legacy-Eclair) — простой клиент для Android 2.1+, использующий Invidious. Единичный инстанс можно сменить в настройках.
 ## Лицензия
-Проект **notPipe** распространяется под лицензией Do What The Fuck You Want To Public License, версия 2. Подробности см. в файле [LICENSE](LICENSE). *При желании можете указать меня в README своего проекта.*  
+KiriTube и исходный проект **notPipe** распространяются под лицензией Do What The Fuck You Want To Public License, версия 2. Подробности см. в файле [LICENSE](LICENSE).
 
 ОДНАКО библиотека NNJSON распространяется под лицензией MIT. Подробности см. в файле [LICENSE-NNJSON](LICENSE-NNJSON).
