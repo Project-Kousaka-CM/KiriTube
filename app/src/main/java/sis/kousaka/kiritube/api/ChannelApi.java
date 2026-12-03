@@ -1,0 +1,19 @@
+package sis.kousaka.kiritube.api;
+
+import java.io.IOException;
+import java.util.List;
+
+import sis.kousaka.kiritube.data.VideoInfo;
+
+/**
+ * Created by Gleb on 14.06.2026.
+ */
+
+public interface ChannelApi {
+    /**
+     * Get channel videos with proper sorting
+     * @param id Channel ID
+     * @param sort 0 = Latest, 1 = Popular
+     */
+    List<VideoInfo> getChannelVideos(String id, int sort) throws IOException;
+}

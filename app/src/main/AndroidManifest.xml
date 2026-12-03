@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="io.github.gohoski.notpipe" android:installLocation="auto">
+    package="sis.kousaka.kiritube" android:installLocation="auto">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application
-        android:name=".NotPipe"
+        android:name=".KiriTube"
         android:allowBackup="true"
         android:icon="@drawable/main_icon"
         android:logo="@drawable/actionbar_logo"
@@ -15,12 +15,12 @@
         android:theme="@style/AppTheme">
         <provider
             android:name=".VideoContentProvider"
-            android:authorities="io.github.gohoski.notpipe.videos"
+            android:authorities="sis.kousaka.kiritube.videos"
             android:exported="false"
             android:grantUriPermissions="true" />
         <activity
             android:label="@string/app_name"
-            android:name="io.github.gohoski.notpipe.MainActivity"
+            android:name="sis.kousaka.kiritube.MainActivity"
             android:configChanges="keyboardHidden">
             <intent-filter >
                 <action android:name="android.intent.action.MAIN" />

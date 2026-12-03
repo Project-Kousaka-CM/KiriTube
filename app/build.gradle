@@ -4,13 +4,13 @@ android {
     compileSdkVersion 25
     buildToolsVersion "25.0.0"
     defaultConfig {
-        applicationId "io.github.gohoski.notpipe"
+        applicationId "sis.kousaka.kiritube"
         minSdkVersion 3
         //noinspection OldTargetApi
         targetSdkVersion 25
         versionCode 6
         versionName "0.4.0dev"
-        setProperty("archivesBaseName", "notPipe-$versionName") //e.g. notPipe-0.1.0-release.apk
+        setProperty("archivesBaseName", "KiriTube-$versionName") //e.g. KiriTube-0.1.0-release.apk
     }
     buildTypes {
         release {

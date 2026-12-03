@@ -85,7 +85,7 @@
             android:layout_gravity="center"
             tools:visibility="gone"/>
 
-        <io.github.gohoski.notpipe.ui.FixedTabHost
+        <sis.kousaka.kiritube.ui.FixedTabHost
             android:id="@android:id/tabhost"
             android:layout_width="fill_parent"
             android:layout_height="fill_parent"
@@ -187,6 +187,6 @@
 
                 </FrameLayout>
             </LinearLayout>
-        </io.github.gohoski.notpipe.ui.FixedTabHost>
+        </sis.kousaka.kiritube.ui.FixedTabHost>
     </FrameLayout>
 </LinearLayout>
