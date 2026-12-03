@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * A simple LinearLayout that supports adapters like ListView.
  * Unlike ListView, this expands to fit all items and doesn't scroll internally,
- * making it suitable for use inside ScrollView on Android 1.6+.
+ * making it suitable for use inside a ScrollView.
  * 
  * Note: Creates ALL child views immediately. Adapters should handle lazy loading themselves.
  */

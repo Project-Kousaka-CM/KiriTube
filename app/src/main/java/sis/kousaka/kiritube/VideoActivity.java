@@ -1,29 +1,35 @@
 package sis.kousaka.kiritube;
 
+import android.app.ActionBar;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.AsyncTask;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.KeyCharacterMap;
+import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.Surface;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.WindowManager;
-import android.view.KeyEvent;
 import android.widget.ArrayAdapter;
 import android.widget.BaseAdapter;
 import android.widget.Button;
@@ -36,7 +42,6 @@ import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TabHost;
-import android.widget.TabWidget;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.VideoView;
@@ -97,7 +102,6 @@ public class VideoActivity extends Activity {
 
     boolean relatedLoaded = false;
     boolean commentsLoaded = false;
-    protected boolean isOpencore = KiriTube.SDK < 8; // OpenCORE—multimedia framework used on Android <2.2—has some bugs that need to be catched, hence this boolean
 
     private LoadVideoTask loadVideoTask;
     private ResolveStreamTask resolveStreamTask;
@@ -210,7 +214,6 @@ public class VideoActivity extends Activity {
         }
 
         videoView.setVisibility(View.GONE);
-        applyOpenCoreLayoutFix();
         setupClickListeners();
         setupScrollHandler();
 
@@ -560,49 +563,25 @@ public class VideoActivity extends Activity {
     }
 
     private boolean hasSoftwareKeys() {
-        if (KiriTube.SDK < 14) return false;
-        try {
-            // If the device has physical Menu and Back buttons, it does not use an on-screen nav bar.
-            // This prevents the black bar glitch on devices like Samsung tablets.
-            android.view.ViewConfiguration viewConfig = android.view.ViewConfiguration.get(this);
-            boolean hasMenuKey = ((Boolean) viewConfig.getClass().getMethod("hasPermanentMenuKey").invoke(viewConfig));
-            boolean hasBackKey = android.view.KeyCharacterMap.deviceHasKey(android.view.KeyEvent.KEYCODE_BACK);
-            return !hasMenuKey && !hasBackKey;
-        } catch (Exception e) {
-            return true;
-        }
+        return !ViewConfiguration.get(this).hasPermanentMenuKey()
+                && !KeyCharacterMap.deviceHasKey(KeyEvent.KEYCODE_BACK);
     }
 
     private void hideSystemUI() {
-        try {
-            View decorView = getWindow().getDecorView();
-            if (KiriTube.SDK >= 14) {
-                int flags = 1 | 4; // SYSTEM_UI_FLAG_LOW_PROFILE | SYSTEM_UI_FLAG_FULLSCREEN
-                if (hasSoftwareKeys()) {
-                    flags |= 2; // SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                }
-                if (KiriTube.SDK >= 19) {
-                    flags |= 4096; // SYSTEM_UI_FLAG_IMMERSIVE_STICKY (Better than standard IMMERSIVE)
-                }
-                decorView.getClass().getMethod("setSystemUiVisibility", int.class).invoke(decorView, flags);
-            } else if (KiriTube.SDK >= 11) {
-                decorView.getClass().getMethod("setSystemUiVisibility", int.class).invoke(decorView, 1);
-            }
-        } catch (Exception ignored) {}
+        int flags = View.SYSTEM_UI_FLAG_LOW_PROFILE;
+        if (hasSoftwareKeys()) flags |= View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
+        if (Build.VERSION.SDK_INT >= 16) flags |= View.SYSTEM_UI_FLAG_FULLSCREEN;
+        if (Build.VERSION.SDK_INT >= 19) flags |= View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+        getWindow().getDecorView().setSystemUiVisibility(flags);
     }
 
     private void showSystemUI() {
-        try {
-            View decorView = getWindow().getDecorView();
-            if (KiriTube.SDK >= 11) {
-                decorView.getClass().getMethod("setSystemUiVisibility", int.class).invoke(decorView, 0);
-            }
-        } catch (Exception ignored) {}
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
     }
 
     private void hideDummyTab() {
-        // The dummy tab is only added on tablets running Android 3.0+ (see setupTabHost); elsewhere the first tab is a real one
-        if (!isTablet() || KiriTube.SDK < 11) return;
+        // The dummy tab is only added on tablets (see setupTabHost); elsewhere the first tab is a real one
+        if (!isTablet()) return;
         final TabHost tabHost = (TabHost) findViewById(android.R.id.tabhost);
         if (tabHost != null && tabHost.getTabWidget() != null && tabHost.getTabWidget().getChildCount() > 0) {
             tabHost.getTabWidget().post(new Runnable() {
@@ -618,19 +597,6 @@ public class VideoActivity extends Activity {
                     }
                 }
             });
-        }
-    }
-
-    private void applyOpenCoreLayoutFix() {
-        if (isOpencore && videoView != null) {
-            videoView.setVisibility(View.VISIBLE);
-            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.FILL_PARENT,
-                    ViewGroup.LayoutParams.FILL_PARENT
-            );
-            params.gravity = android.view.Gravity.CENTER;
-            videoView.setLayoutParams(params);
-            videoView.requestLayout();
         }
     }
 
@@ -867,27 +833,9 @@ public class VideoActivity extends Activity {
                         //mc.setAnchorView(videoFrame);
                         videoView.setMediaController(mc);
 
-                        if (isOpencore) {
-                            videoView.postDelayed(new Runnable() {
-                                @Override
-                                public void run() {
-                                    ((AspectRatioVideoView) videoView).forceLayoutUpdate();
-                                    videoView.postDelayed(new Runnable() {
-                                        @Override
-                                        public void run() {
-                                            if (videoPlaying) {
-                                                mp.start(); startPositionTracking();
-                                                addToHistory();
-                                            }
-                                        }
-                                    }, 200);
-                                }
-                            }, 100);
-                        } else {
-                            if (videoPlaying) {
-                                mp.start(); startPositionTracking();
-                                addToHistory();
-                            }
+                        if (videoPlaying) {
+                            mp.start(); startPositionTracking();
+                            addToHistory();
                         }
                     }
                 });
@@ -985,7 +933,6 @@ public class VideoActivity extends Activity {
                                         return;
                                     }
                                     if (videoUrl != null) {
-                                        applyOpenCoreLayoutFix();
                                         videoView.setVisibility(View.VISIBLE);
                                         attachVideoListeners();
                                         videoPlaying = true;
@@ -1200,7 +1147,6 @@ public class VideoActivity extends Activity {
                     showVideoLoadingUI();
 
                     updateProgressMessage(resolvedQuality);
-                    applyOpenCoreLayoutFix();
                     videoView.setVisibility(View.VISIBLE);
                     attachVideoListeners();
                     loadVideoUri(videoUrl);
@@ -1265,7 +1211,6 @@ public class VideoActivity extends Activity {
                 if (videoView != null) {
                     videoView.requestLayout();
                     videoView.invalidate();
-                    ((AspectRatioVideoView) videoView).forceLayoutUpdate();
                 }
             }
         } else {
@@ -1370,23 +1315,10 @@ public class VideoActivity extends Activity {
     }
 
     private void toggleActionBar(boolean show) {
-        if (KiriTube.SDK >= 11) {
-            try {
-                Object actionBar = Activity.class.getMethod("getActionBar").invoke(this);
-                if (actionBar != null) {
-                    actionBar.getClass().getMethod(show ? "show" : "hide").invoke(actionBar);
-                }
-            } catch (Exception ignored) {}
-        }
-        try {
-            View titleView = getWindow().findViewById(android.R.id.title);
-            if (titleView != null) {
-                titleView.setVisibility(show ? View.VISIBLE : View.GONE);
-                if (titleView.getParent() instanceof View) {
-                    ((View) titleView.getParent()).setVisibility(show ? View.VISIBLE : View.GONE);
-                }
-            }
-        } catch (Exception ignored) {}
+        ActionBar bar = getActionBar();
+        if (bar == null) return;
+        if (show) bar.show();
+        else bar.hide();
     }
 
     private void enterFullscreenMode() {
@@ -1415,24 +1347,21 @@ public class VideoActivity extends Activity {
 
         // Fix for the Action Bar Gap & SurfaceView bug.
         // Wait ~300ms for the Action Bar hide animation to finish, then force the layout to snap to the new bounds.
-        if (KiriTube.SDK >= 11) {
-            videoView.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    if (videoLayout != null) {
-                        videoLayout.requestLayout();
-                        videoLayout.invalidate();
-                    }
-                    if (videoFrame != null) {
-                        videoFrame.requestLayout();
-                        videoFrame.invalidate();
-                    }
-                    videoView.requestLayout();
-                    videoView.invalidate();
-                    ((AspectRatioVideoView) videoView).forceLayoutUpdate();
+        videoView.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (videoLayout != null) {
+                    videoLayout.requestLayout();
+                    videoLayout.invalidate();
                 }
-            }, 300);
-        }
+                if (videoFrame != null) {
+                    videoFrame.requestLayout();
+                    videoFrame.invalidate();
+                }
+                videoView.requestLayout();
+                videoView.invalidate();
+            }
+        }, 300);
     }
 
     private void exitFullscreenMode() {
@@ -1464,15 +1393,10 @@ public class VideoActivity extends Activity {
                 }
                 videoView.requestLayout();
                 videoView.invalidate();
-                ((AspectRatioVideoView) videoView).forceLayoutUpdate();
             }
         };
-        if (isOpencore) {
-            videoView.post(updateLayout);
-        } else {
-            // Force re-layout after Action Bar expands so bounds snap properly
-            videoView.postDelayed(updateLayout, 300);
-        }
+        // Force re-layout after Action Bar expands so bounds snap properly
+        videoView.postDelayed(updateLayout, 300);
         ((AspectRatioVideoView) videoView).setFullscreen(false);
         videoView.postDelayed(new Runnable() {
             @Override
@@ -1635,21 +1559,18 @@ public class VideoActivity extends Activity {
                     @Override
                     public View getView(int position, View convertView, ViewGroup parent) {
                         Object item = dialogItems.get(position);
-                        TextView textView = new TextView(context);
+                        TextView textView = new TextView(parent.getContext());
                         int padding = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 12, getResources().getDisplayMetrics());
                         if (item instanceof String) {
                             textView.setText((String) item);
                             textView.setPadding(padding, padding, padding, padding / 2);
                             textView.setTypeface(null, Typeface.BOLD);
-                            textView.setTextColor(Color.WHITE);
-                            textView.setBackgroundColor(Color.DKGRAY);
                             textView.setTextSize(12);
                         } else {
                             Manager.InstanceInfo info = (Manager.InstanceInfo) item;
                             textView.setText(info.host);
                             textView.setPadding(padding * 2, padding, padding, padding);
                             textView.setTextSize(16);
-                            if (KiriTube.SDK < 11) textView.setTextColor(Color.BLACK);
                         }
                         return textView;
                     }
@@ -1765,7 +1686,7 @@ public class VideoActivity extends Activity {
         // Android Holo has a bug where the first tab gets randomly removed in landscape orientation. It gets back again when the user enters and
         // exits full screen mode, and it isn't present in normal non-tablet UI, so we use a dummy tab as a tablet workaround
         boolean hasDummy = false;
-        if (isTablet() && KiriTube.SDK >= 11) {
+        if (isTablet()) {
             tabHost.addTab(tabHost.newTabSpec("dummy").setIndicator("").setContent(new TabHost.TabContentFactory() {
                 public View createTabContent(String tag) {
                     return new View(VideoActivity.this);
@@ -1776,20 +1697,7 @@ public class VideoActivity extends Activity {
         tabHost.addTab(tabHost.newTabSpec("related").setIndicator(getString(R.string.related)).setContent(R.id.related));
         tabHost.addTab(tabHost.newTabSpec("comments").setIndicator(getString(R.string.comments)).setContent(R.id.comments));
 
-        TabWidget widget = tabHost.getTabWidget();
-        if (widget != null) {
-            if (isTablet() && KiriTube.SDK >= 11) {
-                hideDummyTab();
-            } else if (KiriTube.SDK < 11) {
-                int height = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 33f, getResources().getDisplayMetrics());
-                for (int i = 0; i < widget.getChildCount(); i++) {
-                    View child = widget.getChildAt(i);
-                    if (child != null && child.getLayoutParams() != null) {
-                        child.getLayoutParams().height = height;
-                    }
-                }
-            }
-        }
+        hideDummyTab();
         tabHost.setOnTabChangedListener(new TabHost.OnTabChangeListener() {
             public void onTabChanged(final String tabId) {
                 tabHost.post(new Runnable() {
@@ -1968,19 +1876,8 @@ public class VideoActivity extends Activity {
     private void loadVideoUri(final String targetUrl) {
         Log.d("VideoActivity", targetUrl);
         if (config.isAsyncSetVideoUri()) {
-            boolean surfaceReady = false;
-            try {
-                android.view.Surface surface = videoView.getHolder().getSurface();
-                if (surface != null) {
-                    if (KiriTube.SDK >= 9) {
-                        surfaceReady = (Boolean) surface.getClass().getMethod("isValid").invoke(surface);
-                    } else {
-                        surfaceReady = true; // For archaic devices, assuming non-null surface is ready
-                    }
-                }
-            } catch (Exception ignored) {}
-
-            if (surfaceReady) {
+            Surface surface = videoView.getHolder().getSurface();
+            if (surface != null && surface.isValid()) {
                 // Surface is fully ready right now, safe to run async
                 executeAsyncSetVideoUri(targetUrl);
             } else {
@@ -2193,10 +2090,9 @@ public class VideoActivity extends Activity {
     @SuppressWarnings("deprecation")
     private void copyVideoLink() {
         String url = "https://youtu.be/" + videoId;
-        // android.text.ClipboardManager is compatible from Android 1.5 all the way to modern Android
-        android.text.ClipboardManager clipboard = (android.text.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard != null) {
-            clipboard.setText(url);
+            clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name), url));
             Toast.makeText(context, R.string.link_copied, Toast.LENGTH_SHORT).show();
         }
     }
@@ -2324,21 +2220,18 @@ public class VideoActivity extends Activity {
                     @Override
                     public View getView(int position, View convertView, ViewGroup parent) {
                         Object item = instanceItems.get(position);
-                        TextView textView = new TextView(context);
+                        TextView textView = new TextView(parent.getContext());
                         int padding = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 12, getResources().getDisplayMetrics());
                         if (item instanceof String) {
                             textView.setText((String) item);
                             textView.setPadding(padding, padding, padding, padding / 2);
                             textView.setTypeface(null, Typeface.BOLD);
-                            textView.setTextColor(Color.WHITE);
-                            textView.setBackgroundColor(Color.DKGRAY);
                             textView.setTextSize(12);
                         } else {
                             Manager.InstanceInfo info = (Manager.InstanceInfo) item;
                             textView.setText(info.host);
                             textView.setPadding(padding * 2, padding, padding, padding);
                             textView.setTextSize(16);
-                            if (KiriTube.SDK < 11) textView.setTextColor(Color.BLACK);
                         }
                         return textView;
                     }
@@ -3024,7 +2917,6 @@ public class VideoActivity extends Activity {
                 return;
             }
 
-            applyOpenCoreLayoutFix();
             attachVideoListeners();
 
             if (shouldStream) {
@@ -3170,7 +3062,6 @@ public class VideoActivity extends Activity {
                     videoUrl = playableUrl;
                     videoPlaying = true;
                     if (isActivityStopped) return;
-                    applyOpenCoreLayoutFix();
                     attachVideoListeners();
 
                     videoView.setVisibility(View.VISIBLE);

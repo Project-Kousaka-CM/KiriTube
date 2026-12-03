@@ -2,12 +2,10 @@ package sis.kousaka.kiritube.config;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import sis.kousaka.kiritube.KiriTube;
-import sis.kousaka.kiritube.Utils;
 
 /**
  * Created by opencode on 15.02.2026.
@@ -147,7 +145,7 @@ public class ConfigManager {
         config.setUpdateFrequency(prefs.getInt(KEY_UPDATE_FREQUENCY, 1));
         config.setUseExternalPlayer(prefs.getBoolean(KEY_EXTERNAL_PLAYER, false));
         config.setLastUpdate(prefs.getLong(KEY_LAST_UPDATE, 0L));
-        config.setAsyncSetVideoUri(prefs.getBoolean(KEY_ASYNC_SET_VIDEO_URI, KiriTube.SDK >= 14 && KiriTube.SDK <= 18));
+        config.setAsyncSetVideoUri(prefs.getBoolean(KEY_ASYNC_SET_VIDEO_URI, Build.VERSION.SDK_INT <= 18));
         config.setFullscreenRotateLandscape(prefs.getBoolean(KEY_FULLSCREEN_ROTATE, true));
         config.setHideShortsRecommendations(prefs.getBoolean(KEY_HIDE_SHORTS_RECOMMENDATIONS, true));
         config.setHideShortsSubscriptions(prefs.getBoolean(KEY_HIDE_SHORTS_SUBSCRIPTIONS, true));
@@ -160,30 +158,9 @@ public class ConfigManager {
             config.setDownloadFolder(downloadFolder.trim());
         }
 
-        if (prefs.contains(KEY_CONVERT_VIDEOS)) {
-            config.setStreamPlayback(prefs.getBoolean(KEY_STREAM_PLAYBACK, true));
-            config.setConvertVideos(prefs.getBoolean(KEY_CONVERT_VIDEOS, false));
-            config.setUseExternalPlayer(prefs.getBoolean(KEY_EXTERNAL_PLAYER, false));
-            config.setConvertCodec(prefs.getInt(KEY_CONVERT_CODEC, 0));
-        } else { // First time setup
-            boolean convert, external = false;
-            boolean notV7 = !Utils.isV7();
-            if (KiriTube.SDK < 5 || (KiriTube.SDK < 11 && notV7)) {
-                convert = true;
-            } else {
-                convert = false;
-            }
-            config.setConvertVideos(convert);
-            config.setStreamPlayback(true);
-            config.setUseExternalPlayer(external);
-            config.setConvertCodec(0);
-            SharedPreferences.Editor editor = prefs.edit();
-            editor.putBoolean(KEY_CONVERT_VIDEOS, convert);
-            editor.putBoolean(KEY_STREAM_PLAYBACK, true);
-            editor.putBoolean(KEY_EXTERNAL_PLAYER, external);
-            editor.putInt(KEY_CONVERT_CODEC, 0);
-            editor.commit();
-        }
+        config.setStreamPlayback(prefs.getBoolean(KEY_STREAM_PLAYBACK, true));
+        config.setConvertVideos(prefs.getBoolean(KEY_CONVERT_VIDEOS, false));
+        config.setConvertCodec(prefs.getInt(KEY_CONVERT_CODEC, 0));
     }
 
     public void resetToDefaults() {

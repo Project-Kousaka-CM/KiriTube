@@ -299,7 +299,7 @@ public class ImageLoader {
                 Bitmap removed = memoryCache.remove(url);
                 cacheHistory.remove(url);
                 if (removed != null) {
-                    cacheBytes = Math.max(0, cacheBytes - bitmapSize(removed));
+                    cacheBytes = Math.max(0, cacheBytes - removed.getByteCount());
                 }
             }
         }
@@ -355,11 +355,8 @@ public class ImageLoader {
             BitmapFactory.Options opts = new BitmapFactory.Options();
             opts.inSampleSize = baseSample * (1 << retry);
             opts.inPreferredConfig = Bitmap.Config.RGB_565;
-            // set inPurgeable & inInputShareable via reflection (added in api 4)
-            try {
-                BitmapFactory.Options.class.getField("inPurgeable").setBoolean(opts, true);
-                BitmapFactory.Options.class.getField("inInputShareable").setBoolean(opts, true);
-            } catch (Throwable ignored) {}
+            opts.inPurgeable = true;
+            opts.inInputShareable = true;
             try {
                 bmp = BitmapFactory.decodeByteArray(data, 0, data.length, opts);
                 break;
@@ -385,24 +382,6 @@ public class ImageLoader {
     }
 
     /**
-     * Estimates the in-memory size of a bitmap without relying on
-     * APIs unavailable on legacy devices.
-     */
-    private static int bitmapSize(Bitmap bmp) {
-        if (bmp == null) {
-            return 0;
-        }
-        try {
-            int rowBytes = bmp.getRowBytes();
-            int height = bmp.getHeight();
-            if (rowBytes > 0 && height > 0) {
-                return rowBytes * height;
-            }
-        } catch (Exception ignored) {}
-        return 0;
-    }
-
-    /**
      * Stores a bitmap in the shared cache, evicting the oldest entries
      * while the cache exceeds its count or byte budget.
      */
@@ -411,13 +390,13 @@ public class ImageLoader {
             if (cacheHistory.contains(url)) {
                 cacheHistory.remove(url);
                 Bitmap old = memoryCache.remove(url);
-                if (old != null && old != bmp) {
-                    cacheBytes -= bitmapSize(old);
+                if (old != null) {
+                    cacheBytes -= old.getByteCount();
                 }
             }
             cacheHistory.addLast(url);
             memoryCache.put(url, bmp);
-            cacheBytes += bitmapSize(bmp);
+            cacheBytes += bmp.getByteCount();
             trimCache();
         }
     }
@@ -429,7 +408,7 @@ public class ImageLoader {
                 String oldest = cacheHistory.removeFirst();
                 Bitmap bmp = memoryCache.remove(oldest);
                 if (bmp != null) {
-                    cacheBytes -= bitmapSize(bmp);
+                    cacheBytes -= bmp.getByteCount();
                 }
             }
             if (cacheBytes < 0) {
@@ -448,7 +427,7 @@ public class ImageLoader {
                 String oldest = cacheHistory.removeFirst();
                 Bitmap bmp = memoryCache.remove(oldest);
                 if (bmp != null) {
-                    cacheBytes -= bitmapSize(bmp);
+                    cacheBytes -= bmp.getByteCount();
                 }
             }
             if (cacheBytes < 0) {

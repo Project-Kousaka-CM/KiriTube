@@ -6,11 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.AsyncTask;
 import android.os.Bundle;
-import android.util.TypedValue;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
-import android.view.KeyEvent;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -21,7 +17,6 @@ import android.widget.ListView;
 import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TabHost;
-import android.widget.TabWidget;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -134,30 +129,26 @@ public class ChannelActivity extends Activity {
         tabHost.addTab(tabHost.newTabSpec("videos").setIndicator(getString(R.string.videos)).setContent(R.id.videos));
 
         sortingSpinner = (Spinner) findViewById(R.id.sorting_spinner);
-        if (KiriTube.SDK < 11 && sortingSpinner != null) {
-            sortingSpinner.setVisibility(View.GONE);
-        } else {
-            ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<String>(context,
-                    android.R.layout.simple_spinner_item,
-                    new String[] {
-                            context.getString(R.string.latest),
-                            context.getString(R.string.popular)
-                    });
-            spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            sortingSpinner.setAdapter(spinnerAdapter);
-            sortingSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                @Override
-                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                    if (currentSort != position) {
-                        currentSort = position;
-                        new LoadVideosTask().execute(channelId);
-                    }
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<String>(context,
+                android.R.layout.simple_spinner_item,
+                new String[] {
+                        context.getString(R.string.latest),
+                        context.getString(R.string.popular)
+                });
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        sortingSpinner.setAdapter(spinnerAdapter);
+        sortingSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (currentSort != position) {
+                    currentSort = position;
+                    new LoadVideosTask().execute(channelId);
                 }
+            }
 
-                @Override
-                public void onNothingSelected(AdapterView<?> parent) {}
-            });
-        }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
 
         tabHost.setOnTabChangedListener(new TabHost.OnTabChangeListener() {
             @Override
@@ -187,16 +178,6 @@ public class ChannelActivity extends Activity {
             }
         }
 
-        if (KiriTube.SDK < 11) {
-            int height = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 33f, getResources().getDisplayMetrics());
-            TabWidget widget = tabHost.getTabWidget();
-            for (int i = 0; i < widget.getChildCount(); i++) {
-                View child = widget.getChildAt(i);
-                if (child != null && child.getLayoutParams() != null) {
-                    child.getLayoutParams().height = height;
-                }
-            }
-        }
     }
 
     private void displayVideos(final List<VideoInfo> fetchedVideos) {
@@ -246,50 +227,6 @@ public class ChannelActivity extends Activity {
     public void onLowMemory() {
         super.onLowMemory();
         ImageLoader.clearCache();
-    }
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        if (KiriTube.SDK < 11) {
-            getMenuInflater().inflate(R.menu.menu_channel, menu);
-            return true;
-        }
-        return false;
-    }
-
-    @Override
-    public boolean onPrepareOptionsMenu(Menu menu) {
-        if (KiriTube.SDK < 11) {
-            MenuItem latestItem = menu.findItem(R.id.action_sort_latest);
-            MenuItem popularItem = menu.findItem(R.id.action_sort_popular);
-            if (latestItem != null) {
-                latestItem.setVisible(currentSort != 0);
-            }
-            if (popularItem != null) {
-                popularItem.setVisible(currentSort != 1);
-            }
-        }
-        return super.onPrepareOptionsMenu(menu);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (KiriTube.SDK < 11) {
-            if (item.getItemId() == R.id.action_sort_latest) {
-                if (currentSort != 0) {
-                    currentSort = 0;
-                    new LoadVideosTask().execute(channelId);
-                }
-                return true;
-            } else if (item.getItemId() == R.id.action_sort_popular) {
-                if (currentSort != 1) {
-                    currentSort = 1;
-                    new LoadVideosTask().execute(channelId);
-                }
-                return true;
-            }
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     @Override

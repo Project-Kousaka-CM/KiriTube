@@ -5,7 +5,7 @@ android {
     buildToolsVersion "25.0.0"
     defaultConfig {
         applicationId "sis.kousaka.kiritube"
-        minSdkVersion 3
+        minSdkVersion 14
         //noinspection OldTargetApi
         targetSdkVersion 25
         versionCode 6
@@ -14,7 +14,6 @@ android {
     }
     buildTypes {
         release {
-            //Optimizations totally work down to API 1 and result in smaller file size.
             shrinkResources true //reduces apk size removing unused code
             minifyEnabled true //increase performance optimizing dex files (obfuscation)
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

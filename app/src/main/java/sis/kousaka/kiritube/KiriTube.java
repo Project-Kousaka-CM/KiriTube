@@ -2,7 +2,6 @@ package sis.kousaka.kiritube;
 
 import android.app.Application;
 import android.content.Context;
-import android.os.Build;
 
 import sis.kousaka.kiritube.api.Manager;
 import sis.kousaka.kiritube.auth.AuthManager;
@@ -14,7 +13,6 @@ import sis.kousaka.kiritube.config.ConfigManager;
  */
 
 public class KiriTube extends Application {
-    public static final int SDK = Integer.parseInt(Build.VERSION.SDK);
     private static Context appContext;
 
     @Override
@@ -27,9 +25,6 @@ public class KiriTube extends Application {
         ConfigManager.getInstance().ensureInstancesConfigured();
         AuthManager.init(this);
         Manager.init();
-        if (KiriTube.SDK < 9) {
-            System.setProperty("http.keepAlive", "false");
-        }
     }
 
     public static Context getAppContext() {

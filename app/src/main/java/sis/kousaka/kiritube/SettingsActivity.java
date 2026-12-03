@@ -117,9 +117,6 @@ public class SettingsActivity extends Activity implements InstancesUpdater.OnIns
                 } else {
                     convertLayout.setVisibility(View.GONE);
                     qualitySpinner.setEnabled(true);
-                    if (KiriTube.SDK < 11) {
-                        playerSpinner.setSelection(1);
-                    }
                 }
             }
         });

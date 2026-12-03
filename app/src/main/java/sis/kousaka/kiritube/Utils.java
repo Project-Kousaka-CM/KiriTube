@@ -25,19 +25,6 @@ public class Utils {
             "OLNUaVf-BhE20xpEEdOmnxF6oyKQwpN1tBQ", "OLUZ2nAWnPVwwoXomaTvbFi1Cje8td4Z0zg", "OLewrgOzMLeOADYzQ1ewNeqtPlJP20RE_Zg",
             "OLbXum44nJ19cZmR7GxDm5rF_Nj_coRoO5g", "OLPPB3977IfFUtPW8213fFOsf2lmAWfahDg", "OLZyZj8vWFMkIOGlFzyKuFlLA2PY42VhRuA");
 
-    private static Boolean isV7 = null;
-
-    public static boolean isV7() {
-        if (isV7 == null) {
-            try {
-                isV7 = "armeabi-v7a".equals(Build.class.getField("CPU_ABI").get(null));
-            } catch (Exception ignored) {
-                isV7 = false;
-            }
-        }
-        return isV7;
-    }
-
     /**
      * Parses and combines a base URL with a given URL.
      * 
@@ -533,11 +520,7 @@ public class Utils {
     }
 
     /**
-     * While most Android <4.1 devices and just ignore emojis and render them as square boxes,
-     * for Android 2.3 MediaTek has an amusing bug that makes the application crash if it
-     * contains such Unicode emoji characters. As a result it has been decided to strip emojis
-     * for Android <4.1 altogether, as such devices cannot display emojis anyway, and it is a better
-     * experience when there are less such unrecognized characters.
+     * Filters characters typically missing from the system fonts on Android 4.0.
      *
      * Call this once when user-generated content enters the app (data classes in
      * sis.kousaka.kiritube.data, search suggestions) rather than at every
@@ -547,7 +530,7 @@ public class Utils {
      */
     public static String stripEmoji(String s) {
         if (s == null || s.length() == 0) return "";
-        if (KiriTube.SDK >= 16) return s;
+        if (Build.VERSION.SDK_INT >= 16) return s;
 
         int len = s.length();
         StringBuilder sb = null;

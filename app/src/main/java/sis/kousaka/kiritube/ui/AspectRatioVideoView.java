@@ -4,8 +4,6 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.widget.VideoView;
 
-import sis.kousaka.kiritube.KiriTube;
-
 /**
  * Created by Gleb on 18.01.2026.
  * VideoView that can be forced 16:9 or fullscreen with actual video aspect ratio.
@@ -65,24 +63,6 @@ public class AspectRatioVideoView extends VideoView {
             }
         } else {
             setMeasuredDimension(width, height);
-        }
-
-        if (KiriTube.SDK < 8) {
-            postInvalidate();
-        }
-    }
-
-    public void forceLayoutUpdate() {
-        requestLayout();
-        invalidate();
-        if (KiriTube.SDK < 8) {
-            post(new Runnable() {
-                @Override
-                public void run() {
-                    requestLayout();
-                    invalidate();
-                }
-            });
         }
     }
 }

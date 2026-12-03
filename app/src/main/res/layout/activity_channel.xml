@@ -63,7 +63,7 @@
         android:layout_marginTop="16dp"
         tools:visibility="gone"/>
 
-    <sis.kousaka.kiritube.ui.FixedTabHost
+    <TabHost
         android:id="@android:id/tabhost"
         android:layout_width="fill_parent"
         android:layout_height="fill_parent"
@@ -144,5 +144,5 @@
                 </LinearLayout>
             </FrameLayout>
         </LinearLayout>
-    </sis.kousaka.kiritube.ui.FixedTabHost>
+    </TabHost>
 </LinearLayout>
