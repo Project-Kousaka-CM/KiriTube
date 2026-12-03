@@ -43,7 +43,7 @@
                     android:layout_marginBottom="12dp"
                     android:text="@string/ytfixer_desc"
                     android:textSize="12sp"
-                    android:textColor="#888888"
+                    android:textColor="?android:attr/textColorSecondary"
                     android:visibility="gone"/>
 
                 <RadioButton
@@ -60,7 +60,7 @@
                     android:layout_marginBottom="12dp"
                     android:text="@string/yt2009_desc"
                     android:textSize="12sp"
-                    android:textColor="#888888" />
+                    android:textColor="?android:attr/textColorSecondary" />
             </RadioGroup>
 
             <LinearLayout
@@ -123,7 +123,7 @@
                 android:layout_width="fill_parent"
                 android:layout_height="wrap_content"
                 android:textSize="16sp"
-                android:textColor="#3366CC"
+                android:textColor="?android:attr/textColorLink"
                 android:textStyle="bold"
                 android:gravity="center"/>
 

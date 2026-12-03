@@ -8,12 +8,11 @@
     <application
         android:name=".KiriTube"
         android:allowBackup="true"
-        android:icon="@drawable/main_icon"
-        android:logo="@drawable/actionbar_logo"
+        android:icon="@drawable/launcher_play"
         android:label="@string/app_name"
-        android:roundIcon="@drawable/main_icon"
+        android:roundIcon="@drawable/launcher_play"
         android:usesCleartextTraffic="true"
-        android:theme="@style/AppTheme">
+        android:theme="@android:style/Theme.DeviceDefault">
         <provider
             android:name=".VideoContentProvider"
             android:authorities="sis.kousaka.kiritube.videos"

@@ -26,7 +26,7 @@
                 android:textStyle="bold"
                 android:textSize="20sp"
                 android:paddingBottom="8dp"
-                android:textColor="@android:color/primary_text_dark"/>
+                android:textColor="?android:attr/textColorPrimary"/>
 
             <CheckBox
                 android:id="@+id/update_chk"
@@ -103,7 +103,7 @@
                 android:textStyle="bold"
                 android:textSize="20sp"
                 android:paddingTop="20dp"
-                android:textColor="@android:color/primary_text_dark"/>
+                android:textColor="?android:attr/textColorPrimary"/>
 
             <LinearLayout
                 android:layout_width="fill_parent"
@@ -202,7 +202,7 @@
                 android:textStyle="bold"
                 android:textSize="20sp"
                 android:paddingTop="24dp"
-                android:textColor="@android:color/primary_text_dark"/>
+                android:textColor="?android:attr/textColorPrimary"/>
 
             <TextView
                 android:layout_width="fill_parent"
@@ -243,7 +243,7 @@
                 android:textStyle="bold"
                 android:textSize="20sp"
                 android:paddingTop="24dp"
-                android:textColor="@android:color/primary_text_dark"/>
+                android:textColor="?android:attr/textColorPrimary"/>
 
             <CheckBox
                 android:id="@+id/fullscreen_rotate_chk"
@@ -258,7 +258,7 @@
                 android:textStyle="bold"
                 android:textSize="20sp"
                 android:paddingTop="24dp"
-                android:textColor="@android:color/primary_text_dark"/>
+                android:textColor="?android:attr/textColorPrimary"/>
 
             <LinearLayout
                 android:layout_width="fill_parent"

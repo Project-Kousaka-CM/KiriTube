@@ -9,7 +9,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -32,10 +31,8 @@ import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TabHost;
-import android.widget.TabWidget;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.PopupMenu;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -70,7 +67,6 @@ public class MainActivity extends Activity implements InstancesUpdater.OnInstanc
     private AutoCompleteTextView searchQuery;
     private AbsListView listView;
     private Context context;
-    private PopupMenu tvMenu;
     private Metadata metadata;
     private AutoCompleteAdapter autoCompleteAdapter;
     private Config config = ConfigManager.getInstance().getConfig();
@@ -378,47 +374,21 @@ public class MainActivity extends Activity implements InstancesUpdater.OnInstanc
 
             TabHost.TabSpec tabSpec = tabHost.newTabSpec("home");
             tabSpec.setContent(R.id.home);
-            safeSetIndicator(tabSpec, getString(R.string.tab_home), R.drawable.ic_home);
+            tabSpec.setIndicator(getString(R.string.tab_home), getResources().getDrawable(R.drawable.ic_home));
             tabHost.addTab(tabSpec);
 
             tabSpec = tabHost.newTabSpec("subscriptions");
             tabSpec.setContent(R.id.subscriptions);
-            safeSetIndicator(tabSpec, getString(R.string.tab_subscriptions), R.drawable.ic_subscriptions);
+            tabSpec.setIndicator(getString(R.string.tab_subscriptions), getResources().getDrawable(R.drawable.ic_subscriptions));
             tabHost.addTab(tabSpec);
 
             tabSpec = tabHost.newTabSpec("you");
             tabSpec.setContent(R.id.me);
-            safeSetIndicator(tabSpec, getString(R.string.tab_you), R.drawable.ic_user);
+            tabSpec.setIndicator(getString(R.string.tab_you), getResources().getDrawable(R.drawable.ic_user));
             tabHost.addTab(tabSpec);
 
             tabHost.setCurrentTab(0);
 
-            TabWidget tabWidget = tabHost.getTabWidget();
-            removeTabStrip(tabWidget);
-            int compactHeight = (int) TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_DIP, 42f, getResources().getDisplayMetrics());
-            String[] titles = new String[] {
-                    getString(R.string.tab_home),
-                    getString(R.string.tab_subscriptions),
-                    getString(R.string.tab_you)
-            };
-            int[] iconResIds = new int[] { R.drawable.ic_home, R.drawable.ic_subscriptions, R.drawable.ic_user };
-            for (int i = 0; i < tabWidget.getChildCount(); i++) {
-                View tabView = tabWidget.getChildAt(i);
-                tabView.setBackgroundResource(R.drawable.tab_selector);
-                tabView.setPadding(0, 0, 0, 0);
-                if (tabView.getLayoutParams() != null) {
-                    tabView.getLayoutParams().height = compactHeight;
-                }
-                if (tabView instanceof ViewGroup && tabView.findViewById(R.id.tab_icon) == null) {
-                    ViewGroup vg = (ViewGroup) tabView;
-                    vg.removeAllViews();
-                    View customIndicator = createTabIndicator(titles[i], iconResIds[i]);
-                    vg.addView(customIndicator, new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.FILL_PARENT,
-                            ViewGroup.LayoutParams.FILL_PARENT));
-                }
-            }
             tabHost.setOnTabChangedListener(new TabHost.OnTabChangeListener() {
                 @Override
                 public void onTabChanged(String tabId) {
@@ -498,43 +468,6 @@ public class MainActivity extends Activity implements InstancesUpdater.OnInstanc
                 if (adapter != null) {
                     adapter.resetImageView(child);
                 }
-            }
-        }
-    }
-
-    private View createTabIndicator(String title, int iconResId) {
-        View view = LayoutInflater.from(this).inflate(R.layout.tab_indicator, null);
-        ImageView icon = (ImageView) view.findViewById(R.id.tab_icon);
-        TextView text = (TextView) view.findViewById(R.id.tab_title);
-
-        if (iconResId != 0) {
-            icon.setImageResource(iconResId);
-            icon.setVisibility(View.VISIBLE);
-        } else {
-            icon.setVisibility(View.GONE);
-        }
-
-        text.setText(title);
-        return view;
-    }
-
-    private void safeSetIndicator(TabHost.TabSpec tabSpec, String title, int iconResId) {
-        try {
-            // Reflection for Android 1.6+ (API 4+) custom view indicator
-            View indicatorView = createTabIndicator(title, iconResId);
-            java.lang.reflect.Method setIndicatorMethod = TabHost.TabSpec.class.getMethod("setIndicator", View.class);
-            setIndicatorMethod.invoke(tabSpec, indicatorView);
-        } catch (Exception e) {
-            // Fallback for Android 1.5 (API 3)
-            try {
-                if (iconResId != 0) {
-                    android.graphics.drawable.Drawable icon = getResources().getDrawable(iconResId);
-                    tabSpec.setIndicator(title, icon);
-                } else {
-                    tabSpec.setIndicator(title);
-                }
-            } catch (Exception ex) {
-                tabSpec.setIndicator(title);
             }
         }
     }
@@ -824,7 +757,7 @@ public class MainActivity extends Activity implements InstancesUpdater.OnInstanc
             ChannelTile tile = channelTiles.get(i);
             boolean isSelected = viewingChannelId != null && viewingChannelId.equals(tile.channel.id);
             if (tile.thumb != null) {
-                tile.thumb.setSelected(isSelected);
+                tile.thumb.setActivated(isSelected);
             }
             if (tile.rootView != null) {
                 tile.rootView.setSelected(isSelected);
@@ -1367,36 +1300,6 @@ public class MainActivity extends Activity implements InstancesUpdater.OnInstanc
         }
     }
 
-    /**
-     * Removes the bottom strip lines underneath TabWidget across all Android versions.
-     */
-    private void removeTabStrip(TabWidget tabWidget) {
-        if (tabWidget == null) return;
-
-        // Android 1.6+ (API Level 4+)
-        try {
-            java.lang.reflect.Method setStripEnabled = tabWidget.getClass().getMethod("setStripEnabled", boolean.class);
-            setStripEnabled.invoke(tabWidget, false);
-        } catch (Exception ignored) {}
-
-        // Android 1.5 (API Level 3) fallback: disable internal drawing flag
-        try {
-            java.lang.reflect.Field drawStripsField = tabWidget.getClass().getDeclaredField("mDrawBottomStrips");
-            drawStripsField.setAccessible(true);
-            drawStripsField.setBoolean(tabWidget, false);
-        } catch (Exception ignored) {}
-
-        // Replace strip drawables with a transparent ColorDrawable
-        String[] stripFields = new String[] { "mBottomLeftStrip", "mBottomRightStrip", "mLeftStrip", "mRightStrip" };
-        for (int i = 0; i < stripFields.length; i++) {
-            try {
-                java.lang.reflect.Field field = tabWidget.getClass().getDeclaredField(stripFields[i]);
-                field.setAccessible(true);
-                field.set(tabWidget, new android.graphics.drawable.ColorDrawable(0));
-            } catch (Exception ignored) {}
-        }
-    }
-
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menu_settings) {
@@ -1420,7 +1323,7 @@ public class MainActivity extends Activity implements InstancesUpdater.OnInstanc
                     ViewGroup.LayoutParams.FILL_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
             ));
-            imageView.setImageResource(R.drawable.main_icon);
+            imageView.setImageResource(android.R.drawable.ic_media_play);
             layout.addView(imageView);
 
             final TextView text = new TextView(this);

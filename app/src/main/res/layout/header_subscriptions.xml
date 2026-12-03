@@ -5,7 +5,7 @@
     android:fadingEdge="horizontal"
     android:fadingEdgeLength="16dip"
     android:scrollbars="none"
-    android:background="@drawable/bg_channels_header"
+    android:background="?android:attr/colorBackground"
     android:visibility="gone">
 
     <LinearLayout

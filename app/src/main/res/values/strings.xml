@@ -183,4 +183,6 @@
     <string name="instance_connect_failed">Failed to connect to this instance.</string>
     <string name="fetch_video_url_failed">Failed to fetch video URL</string>
     <string name="download_failed_retries">Download failed after multiple attempts.</string>
+    <string name="try_again">Try again</string>
+    <string name="video_count">Videos found: %d</string>
 </resources>

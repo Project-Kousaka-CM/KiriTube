@@ -60,7 +60,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:padding="16dp"
-                    android:background="@drawable/rounded_background"
+                    android:background="?android:attr/colorBackground"
                     android:layout_margin="16dp"
                     android:orientation="vertical"
                     android:visibility="gone">
@@ -102,7 +102,7 @@
                     android:fadingEdge="horizontal"
                     android:fadingEdgeLength="16dip"
                     android:scrollbars="none"
-                    android:background="@drawable/bg_channels_header"
+                    android:background="?android:attr/colorBackground"
                     android:visibility="gone">
 
                     <LinearLayout
@@ -155,7 +155,7 @@
                         android:layout_gravity="center"
                         android:text="@string/subscriptions_hint"
                         android:textSize="12sp"
-                        android:textColor="#888888"
+                        android:textColor="?android:attr/textColorSecondary"
                         android:gravity="center" />
                 </FrameLayout>
             </LinearLayout>

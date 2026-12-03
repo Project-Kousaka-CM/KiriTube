@@ -10,7 +10,7 @@
     android:paddingTop="2dip"
     android:paddingBottom="4dip"
     android:clickable="true"
-    android:background="@android:drawable/list_selector_background">
+    android:background="?android:attr/selectableItemBackground">
 
     <ImageView
         android:id="@+id/channel_thumb"
@@ -18,7 +18,7 @@
         android:layout_height="50dip"
         android:padding="2dip"
         android:scaleType="centerCrop"
-        android:background="@drawable/channel_thumb_border"
+        android:background="?android:attr/activatedBackgroundIndicator"
         tools:src="@android:color/white" />
 
     <TextView
@@ -28,7 +28,7 @@
         android:layout_marginTop="4dip"
         android:gravity="center"
         android:textSize="11sp"
-        android:textColor="#CCCCCC"
+        android:textColor="?android:attr/textColorSecondary"
         android:singleLine="true"
         android:ellipsize="end"
         tools:text="Channel" />
